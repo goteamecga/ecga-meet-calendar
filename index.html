@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECGA Meet Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, efficient team notice board for busy parents
+   IDEA: a printed meet program: sessions listed by day, big hanging times
+   PICTURE: the filtered schedule itself, right under the title
+   COLOUR and TYPE: emerald band, white program cards, gold accent; Barlow Condensed + Barlow
+   LAYOUT: title band, level filter, subscribe strip, then meet cards (list) or month grid */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f5,#0c1512);--card:light-dark(#fff,#13201b);--ink:light-dark(#13201b,#e8f0ec);
+--mute:light-dark(#5a6b63,#9bb0a6);--line:light-dark(#dde6e1,#243630);
+--em:light-dark(#0b6b4b,#0f7a55);--em2:light-dark(#e3f3ec,#173a2d);--gold:#e8b931;
+--w:light-dark(#7a3fb0,#c69af0);--x:light-dark(#0b6b4b,#5fd3a2);--m:light-dark(#1f5fae,#8ab8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--em);color:#fff}
+header h1{font-size:clamp(34px,5vw,50px);text-wrap:balance}
+header p{margin:8px 0 0;opacity:.9;max-width:60ch}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+header .pn{background:rgb(255 255 255/.12);border-left:4px solid var(--gold);padding:0 12px;border-radius:6px;margin-top:12px;max-width:60ch}
+header .pn summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:6px}
+header .pn summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header .pn p{margin:0 0 10px}
+header .upd{font-size:14px;opacity:.85;margin-top:8px}
+.season{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:22px;color:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:-28px;box-shadow:0 6px 20px rgb(0 0 0/.07)}
+.fl{display:grid;gap:10px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{width:110px;font-weight:700;font-size:14px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;min-height:40px;min-width:44px;padding:4px 12px;font-weight:600;cursor:pointer}
+.grp b.w{color:var(--w)}.grp b.x{color:var(--x)}.grp b.m{color:var(--m)}
+.grp b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:6px}
+.chip.w{color:var(--w);border-color:color-mix(in srgb,var(--w) 40%,transparent)}
+.chip.x{color:var(--x);border-color:color-mix(in srgb,var(--x) 40%,transparent)}
+.chip.m{color:var(--m);border-color:color-mix(in srgb,var(--m) 40%,transparent)}
+.chip[aria-pressed=true]{color:#fff;border-color:transparent}
+.chip.w[aria-pressed=true]{background:var(--w);color:light-dark(#fff,#0c1512)}
+.chip.x[aria-pressed=true]{background:var(--x);color:light-dark(#fff,#0c1512)}
+.chip.m[aria-pressed=true]{background:var(--m);color:light-dark(#fff,#0c1512)}
+.chip:focus-visible,.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--em2);border-radius:10px;padding:4px}
+.tab{border:0;background:transparent;border-radius:7px;min-height:38px;padding:0 14px;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.lnk{background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px;color:var(--mute)}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.tg input{width:18px;height:18px;accent-color:var(--em)}
+.sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+.sub h2{font-size:22px;margin-right:6px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--em);text-decoration:none;font-weight:600;background:var(--card);cursor:pointer}
+.btn.pri{background:var(--em);color:#fff}
+.dd{position:relative}
+.dd summary{list-style:none}.dd summary::-webkit-details-marker{display:none}
+.dd[open] summary span{display:inline-block;transform:rotate(180deg)}
+.menu{position:absolute;z-index:10;top:calc(100% + 6px);left:0;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.18);padding:6px;display:grid}
+.menu a,.menu button{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;font-weight:500;background:none;border:0;text-align:left;cursor:pointer;width:100%}
+.menu a:hover,.menu button:hover,.menu a:focus-visible,.menu button:focus-visible{background:var(--em2);outline:none}
+.dd summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+#count{font-weight:600}
+.month{margin-top:28px}
+.month>h2{font-size:28px;color:var(--em);border-bottom:2px solid var(--em);padding-bottom:4px}
+:root[data-theme=dark] .month>h2{color:#5fd3a2}
+.meet{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.meet.past{opacity:.6}
+.dt{text-align:center;background:var(--em2);border-radius:10px;padding:8px 4px;align-self:start}
+.dt .mo{font-size:13px;font-weight:600;text-transform:uppercase;color:var(--mute)}
+.dt .dy{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:34px;line-height:1}
+.dt .rg{font-size:13px;color:var(--mute)}
+.meet h3{font-size:26px}
+.meta{color:var(--mute);font-size:15px;margin-top:2px}
+.meta a{color:inherit}
+.ss{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.ss li{display:grid;grid-template-columns:200px minmax(0,1fr) auto;grid-template-areas:"t g a";gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+.ss .tm{grid-area:t}.ss .gi{grid-area:g}.ss .add{grid-area:a}
+.tm{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px;white-space:nowrap}
+.tm small{font-family:Barlow,system-ui,sans-serif;font-size:13px;color:var(--mute);display:block;line-height:1.2}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.t{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;border:1.5px solid}
+.t.w{color:var(--w)}.t.x{color:var(--x)}.t.m{color:var(--m)}
+.add{font-size:14px;color:var(--mute);white-space:nowrap}
+.dn{font-size:14px;color:var(--mute);margin:2px 0 0}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);gap:1px;margin-top:12px}
+.grid .h{background:var(--em2);text-align:center;font-size:13px;font-weight:600;padding:6px 0}
+.cell{background:var(--card);min-height:96px;padding:4px;font-size:12px}
+.cell.o{background:var(--bg);opacity:.6}
+.cell .n{font-weight:600;font-size:13px}
+.cell.td .n{background:var(--gold);color:#13201b;border-radius:999px;padding:0 6px}
+.ev{display:block;border-left:3px solid var(--w);padding:1px 4px;margin-top:3px;line-height:1.25;background:var(--em2);border-radius:3px;overflow:hidden;text-overflow:ellipsis}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:24px}
+.mnav h2{font-size:clamp(22px,6vw,30px);text-align:center}
+.mnav .btn{padding:0 14px;white-space:nowrap}
+.cell{cursor:pointer;border:0;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.cell:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.cell .dots{display:none}
+#day{margin-top:16px}
+#day h3{font-size:24px;margin-bottom:4px}
+footer{font-size:14px;color:var(--mute)}
+code{overflow-wrap:anywhere;font-size:13px}
+@media(max-width:600px){
+.meet{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}
+.dt .dy{font-size:26px}
+.ss li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "g g";gap:6px 10px}
+.grp b{width:100%}
+.cell{min-height:56px;padding:4px 3px}.ev{display:none}.cell .dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.cell .dots i{width:8px;height:8px;border-radius:50%;display:block}
+}
+@media(prefers-reduced-motion:no-preference){.meet{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+<div><h1>ECGA Meet Calendar</h1>
+<p>Meets, clinics and camps for Emerald City Gymnastics Academy. Pick your gymnast's level to see only their sessions.</p>
+<details class="pn"><summary>More information</summary><p>This calendar is updated by ECGA parents. Dates and times are based on the latest information from the gym. Cross-check with your coaches! If you spot an error or missing information, please ask Joann (Level 3 parent) to update it.</p></details>
+<p class="upd" id="upd"></p></div>
+<div class="season">2026–27 season</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="panel" aria-label="Filter by level">
+<div class="fl" id="filters"></div>
+<div class="bar">
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="tab-list" aria-selected="true">List</button>
+<button class="tab" role="tab" id="tab-month" aria-selected="false">Month</button>
+</div>
+<label class="tg"><input type="checkbox" id="past"> Show past events</label>
+<span id="count" aria-live="polite"></span>
+<button class="lnk" id="clear">Show all levels</button>
+</div>
+</section>
+
+<section class="sub" aria-label="Subscribe">
+<details class="dd" id="dd">
+<summary class="btn pri">Add to calendar <span aria-hidden="true">▾</span></summary>
+<div class="menu" role="menu">
+<a role="menuitem" id="s-google" href="#">Google Calendar</a>
+<a role="menuitem" id="s-outlook" href="#">Outlook.com</a>
+<a role="menuitem" id="s-o365" href="#">Outlook (work or school)</a>
+<a role="menuitem" id="s-apple" href="#">Apple Calendar / iPhone</a>
+<button role="menuitem" id="s-copy">Copy calendar link</button>
+</div>
+</details>
+</section>
+<p class="note">Subscribing adds every level's events and updates automatically (Google and Outlook can take several hours to show changes). To add only your level's sessions, use the "+ Google" link next to each one.</p>
+<p class="note" id="copied" hidden></p>
+
+<div id="out"></div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+<p>Times are shown in the meet's local time zone. End times are approximate.</p>
+</div></footer>
+
+<script>
+{
+/* ===== Settings: change these if the calendar changes ===== */
+const CAL_ID = "121dcc8bf4f40e4ba2e0470dcf05a5395f0486e22fbbd85d894c87dd20420a57@group.calendar.google.com";
+/* Optional: a Google API key (Calendar API enabled). When this page is hosted on your own site,
+   it then loads events live from Google Calendar. Without a key, it shows the saved list below. */
+const API_KEY = "";
+const SNAPSHOT_UPDATED = "2026-12-01T06:14:56Z";
+const SNAPSHOT = [{"t":"[L2-L5] Tom Koll Clinic","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"","s":"2026-07-20","e":"2026-07-23","tz":"","allDay":true},{"t":"[L6-L10, M6-M10] Mega Camp","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"","s":"2026-08-12","e":"2026-08-17","tz":"","allDay":true},{"t":"[XG, XP, XD] Region 2 Xcel Camp","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"","s":"2026-09-27","e":"2026-09-28","tz":"","allDay":true},{"t":"[L6-L8] Region 2 Super Camp","loc":"Auburn, WA","d":"","s":"2026-10-03","e":"2026-10-05","tz":"","allDay":true},{"t":"[L9, L10] Region 2 High Tech Camp","loc":"Corvallis, OR","d":"","s":"2026-11-14","e":"2026-11-16","tz":"","allDay":true},{"t":"[L3-L10] Tom Koll Clinic","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"","s":"2026-11-18","e":"2026-11-21","tz":"","allDay":true},{"t":"[L5] Intra Squad","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"Level 5 session. End time is approximate.","s":"2026-11-21T08:00:00-08:00","e":"2026-11-21T11:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L6, L7] Intra Squad","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"Level 6/7 session. End time is approximate.","s":"2026-11-21T11:00:00-08:00","e":"2026-11-21T14:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L8, L9, L10] Intra Squad","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"Level 8-10 session. End time is approximate.","s":"2026-11-21T15:00:00-08:00","e":"2026-11-21T18:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L4] Intra Squad","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"Level 4 session. End time is approximate.","s":"2026-11-22T08:00:00-08:00","e":"2026-11-22T10:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L3] Intra Squad","loc":"Emerald City Gymnastics Academy, 17965 NE 65th St, Redmond, WA 98052","d":"Level 3 session. End time is approximate.","s":"2026-11-22T10:30:00-08:00","e":"2026-11-22T13:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[M3-M10] Cold Turkey","loc":"Kent, WA","d":"","s":"2026-12-04","e":"2026-12-07","tz":"","allDay":true},{"t":"[L8, L9, L10] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 8-10 session. End time is approximate.","s":"2026-12-11T16:00:00-08:00","e":"2026-12-11T19:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[XB] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Xcel Bronze session. End time is approximate.","s":"2026-12-12T08:00:00-08:00","e":"2026-12-12T11:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[XS] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Xcel Silver session. End time is approximate.","s":"2026-12-12T11:30:00-08:00","e":"2026-12-12T14:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[XG] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Xcel Gold session. End time is approximate.","s":"2026-12-12T15:00:00-08:00","e":"2026-12-12T18:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L5, XD] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 5 / Xcel Diamond session. End time is approximate.","s":"2026-12-12T18:00:00-08:00","e":"2026-12-12T21:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L6, XP] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 6 / Xcel Platinum session. End time is approximate.","s":"2026-12-13T08:00:00-08:00","e":"2026-12-13T11:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L3, L7] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 7 / Level 3 session. End time is approximate.","s":"2026-12-13T11:30:00-08:00","e":"2026-12-13T14:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L4] NAWGJWA Critique","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 4 session. End time is approximate.","s":"2026-12-13T15:00:00-08:00","e":"2026-12-13T18:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[M3-M10] Washington Open","loc":"Lynnwood, WA","d":"","s":"2027-01-08","e":"2027-01-11","tz":"","allDay":true},{"t":"[M3-M10] Jr. Rocky Mountain Open","loc":"Colorado Springs, CO","d":"Mandatory for MAG Level 6-10. Optional for Level 3-5 (additional $200).","s":"2027-01-15","e":"2027-01-18","tz":"","allDay":true},{"t":"[L2-L10, XB-XSA] Battle in Bellevue","loc":"Bellevue, WA","d":"","s":"2027-01-15","e":"2027-01-18","tz":"","allDay":true},{"t":"[L10] Pikes Peak Cup","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 10 session. Times are Mountain Time. End time is approximate.","s":"2027-01-22T07:00:00-08:00","e":"2027-01-22T10:00:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L9] Pikes Peak Cup","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 9 session. Times are Mountain Time. End time is approximate.","s":"2027-01-22T13:30:00-08:00","e":"2027-01-22T16:30:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L8] Pikes Peak Cup","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 8 session. Times are Mountain Time. End time is approximate.","s":"2027-01-22T17:00:00-08:00","e":"2027-01-22T20:00:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L8, L9, L10] Pikes Peak Cup Event Finals (must qualify)","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 8-10 Event Finals. Gymnasts must qualify. Times are Mountain Time. End time is approximate.","s":"2027-01-23T17:30:00-08:00","e":"2027-01-23T20:30:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L6] Pikes Peak Cup","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 6 session. Times are Mountain Time. End time is approximate.","s":"2027-01-24T07:00:00-08:00","e":"2027-01-24T10:00:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L7] Pikes Peak Cup","loc":"The Broadmoor, 1 Lake Avenue, Colorado Springs, CO 80906","d":"Level 7 session. Times are Mountain Time. End time is approximate.","s":"2027-01-24T10:30:00-08:00","e":"2027-01-24T13:30:00-08:00","tz":"America/Denver","allDay":false},{"t":"[L3-L5, XB-XSA] Wine Country Classic","loc":"Kennewick, WA","d":"","s":"2027-01-29","e":"2027-02-01","tz":"","allDay":true},{"t":"[L10] River City Classic","loc":"Omaha, NE","d":"","s":"2027-02-05","e":"2027-02-08","tz":"","allDay":true},{"t":"[M3-M10, XB-XSA] Top Gun Challenge","loc":"Hillsboro, OR","d":"","s":"2027-02-05","e":"2027-02-08","tz":"","allDay":true},{"t":"[M3-M10, XB-XSA] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"","s":"2027-02-12","e":"2027-02-16","tz":"","allDay":true},{"t":"[L4] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 4 session. End time is approximate.","s":"2027-02-12T08:00:00-08:00","e":"2027-02-12T11:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L6] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 6 session. End time is approximate.","s":"2027-02-12T18:30:00-08:00","e":"2027-02-12T21:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L8] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 8 session. End time is approximate.","s":"2027-02-13T08:00:00-08:00","e":"2027-02-13T11:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L7] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 7 session. End time is approximate.","s":"2027-02-13T11:30:00-08:00","e":"2027-02-13T14:30:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L2, L9, L10] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 2 and Level 9/10 session. End time is approximate.","s":"2027-02-13T15:00:00-08:00","e":"2027-02-13T18:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L3] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 3 session. End time is approximate.","s":"2027-02-13T18:00:00-08:00","e":"2027-02-13T21:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L5] Charity Choice","loc":"Greater Tacoma Convention Center, 1500 Commerce St, Tacoma, WA 98402","d":"Level 5 session. End time is approximate.","s":"2027-02-14T15:00:00-08:00","e":"2027-02-14T18:00:00-08:00","tz":"America/Los_Angeles","allDay":false},{"t":"[L3-L5, XB-XSA] Cascade Team Challenge","loc":"Seattle, WA","d":"","s":"2027-02-26","e":"2027-03-01","tz":"","allDay":true},{"t":"[L4] Battle Under the Big Sky","loc":"Bozeman, MT","d":"Level 4. Session time TBD. Times will be Mountain Time.","s":"2027-03-04","e":"2027-03-05","tz":"","allDay":true},{"t":"[L6, L7, L8, L9, L10] Battle Under the Big Sky","loc":"Bozeman, MT","d":"Levels 6-10. Session times TBD. Times will be Mountain Time.","s":"2027-03-05","e":"2027-03-06","tz":"","allDay":true},{"t":"[L2, L3] Battle Under the Big Sky","loc":"Bozeman, MT","d":"Levels 2 and 3. Session times TBD. Times will be Mountain Time.","s":"2027-03-06","e":"2027-03-07","tz":"","allDay":true},{"t":"[XP, XSA] Battle Under the Big Sky","loc":"Bozeman, MT","d":"Xcel Platinum and Sapphire. Session times TBD. Times will be Mountain Time.","s":"2027-03-06","e":"2027-03-07","tz":"","allDay":true},{"t":"[XB, XS, XG] Battle Under the Big Sky","loc":"Bozeman, MT","d":"Xcel Bronze, Silver and Gold. Session times TBD. Times will be Mountain Time.","s":"2027-03-07","e":"2027-03-08","tz":"","allDay":true},{"t":"[M3-M10] State Championships","loc":"Seattle, WA","d":"","s":"2027-03-12","e":"2027-03-15","tz":"","allDay":true},{"t":"[L2-L10] State Championships","loc":"Tacoma, WA","d":"","s":"2027-03-19","e":"2027-03-22","tz":"","allDay":true},{"t":"[XB-XSA] Xcel State Championships","loc":"Tacoma, WA","d":"","s":"2027-04-02","e":"2027-04-05","tz":"","allDay":true},{"t":"[M3-M10] Regional Championships","loc":"Minneapolis, MN","d":"","s":"2027-04-02","e":"2027-04-05","tz":"","allDay":true},{"t":"[L6-L10] Regional Championships","loc":"Tacoma, WA","d":"","s":"2027-04-09","e":"2027-04-12","tz":"","allDay":true},{"t":"[M7-M9] Western National Championships","loc":"Reno, NV","d":"","s":"2027-04-30","e":"2027-05-03","tz":"","allDay":true},{"t":"[L9] Western National Championship","loc":"Galveston, TX","d":"","s":"2027-05-06","e":"2027-05-10","tz":"","allDay":true},{"t":"[L10, M10] Level 10 National Championship","loc":"Detroit, MI","d":"","s":"2027-05-12","e":"2027-05-17","tz":"","allDay":true}];
+
+const W = ["L2","L3","L4","L5","L6","L7","L8","L9","L10"];
+const X = ["XB","XS","XG","XP","XD","XSA"];
+const M = ["M3","M4","M5","M6","M7","M8","M9","M10"];
+const XN = {XB:"Bronze",XS:"Silver",XG:"Gold",XP:"Platinum",XD:"Diamond",XSA:"Sapphire"};
+const FAM = c => W.includes(c) ? "w" : X.includes(c) ? "x" : "m";
+const LABEL = c => FAM(c)==="x" ? XN[c] : FAM(c)==="m" ? "Level "+c.slice(1) : "Level "+c.slice(1);
+const SHORT = c => FAM(c)==="x" ? XN[c] : c.slice(1);
+const place = l => l.split(",").length<=2 ? l : l.split(",")[0];
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+const ics = "https://calendar.google.com/calendar/ical/" + encodeURIComponent(CAL_ID) + "/public/basic.ics";
+const $ = id => document.getElementById(id);
+$("s-google").href = "https://calendar.google.com/calendar/u/0?cid=" + btoa(CAL_ID);
+$("s-outlook").href = "https://outlook.live.com/calendar/0/addfromweb?url=" + encodeURIComponent(ics) + "&name=" + encodeURIComponent("ECGA Meets");
+$("s-o365").href = "https://outlook.office.com/calendar/0/addfromweb?url=" + encodeURIComponent(ics) + "&name=" + encodeURIComponent("ECGA Meets");
+$("s-apple").href = ics.replace("https://", "webcal://");
+document.addEventListener("click", e => { const d=$("dd"); if (d.open && !d.contains(e.target)) d.open=false; });
+document.addEventListener("keydown", e => { if (e.key==="Escape" && $("dd").open) { $("dd").open=false; $("dd").querySelector("summary").focus(); } });
+$("s-copy").addEventListener("click", async () => {
+  const n = $("copied"); n.hidden = false; $("dd").open = false;
+  try { await navigator.clipboard.writeText(ics); n.textContent = "Calendar link copied. Paste it into your calendar app's \"subscribe by URL\" option."; }
+  catch { n.innerHTML = "Copy this link: <code>" + esc(ics) + "</code>"; }
+});
+
+/* ---- parse "[L2-L10, XB-XSA] Name" into levels + name ---- */
+function expand(tok){
+  tok = tok.trim().toUpperCase(); if(!tok) return [];
+  const [a,b] = tok.split("-").map(s=>s.trim());
+  for (const fam of [W,X,M]) {
+    if (fam.includes(a)) {
+      if (!b) return [a];
+      const i = fam.indexOf(a), j = fam.indexOf(b);
+      return j >= i ? fam.slice(i, j+1) : [a];
+    }
+  }
+  return [];
+}
+function parse(e){
+  const m = /^\s*\[([^\]]*)\]\s*(.*)$/.exec(e.t || "");
+  const lv = m ? m[1].split(",").flatMap(expand) : [];
+  return {...e, name: m ? m[2] : e.t, tag: m ? m[1].replace(/\s+/g,"") : "", lv};
+}
+const dayOf = s => s.slice(0,10);
+function addDays(d,n){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+const fmtD = (d,o) => new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",...o});
+function localDay(e){ return e.allDay ? e.s : new Date(e.s).toLocaleDateString("en-CA",{timeZone:e.tz||"America/Los_Angeles"}); }
+function lastDay(e){ return e.allDay ? addDays(e.e,-1) : localDay(e); }
+function fmtTime(e){
+  const o={timeZone:e.tz||"America/Los_Angeles",hour:"numeric",minute:"2-digit"};
+  const t=new Date(e.s).toLocaleTimeString("en-US",o);
+  const z=new Date(e.s).toLocaleTimeString("en-US",{...o,timeZoneName:"short"}).split(" ").pop();
+  return {t,z};
+}
+function gLink(e){
+  const p = s => s.replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const dates = e.allDay ? e.s.replace(/-/g,"")+"/"+e.e.replace(/-/g,"")
+    : p(new Date(e.s).toISOString())+"/"+p(new Date(e.e).toISOString());
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.t)
+    +"&dates="+dates+"&location="+encodeURIComponent(e.loc||"")+"&details="+encodeURIComponent(e.d||"");
+}
+
+/* ---- state ---- */
+let EVENTS = SNAPSHOT.map(parse);
+let sel = new Set(), view = "list", showPast = false, cursor = null, selDay = null, dayList = {};
+try { sel = new Set(JSON.parse(localStorage.getItem("ecga-levels")||"[]")); showPast = localStorage.getItem("ecga-past")==="1"; } catch {}
+const save = () => { try { localStorage.setItem("ecga-levels", JSON.stringify([...sel])); localStorage.setItem("ecga-past", showPast?"1":"0"); } catch {} };
+
+/* ---- filters ---- */
+const groups = [["Girls levels",W,"w"],["Xcel",X,"x"],["Boys levels",M,"m"]];
+$("filters").innerHTML = groups.map(([g,list,f]) =>
+  `<div class="grp"><b class="${f}">${g}</b>${list.map(c=>`<button class="chip ${f}" data-c="${c}" aria-pressed="false" title="${esc(LABEL(c))}">${esc(SHORT(c))}</button>`).join("")}</div>`).join("");
+$("filters").addEventListener("click", ev => {
+  const b = ev.target.closest(".chip"); if(!b) return;
+  const c = b.dataset.c; sel.has(c) ? sel.delete(c) : sel.add(c); save(); render();
+});
+$("clear").addEventListener("click", () => { sel.clear(); save(); render(); });
+$("past").checked = showPast;
+$("past").addEventListener("change", e => { showPast = e.target.checked; save(); render(); });
+for (const [id,v] of [["tab-list","list"],["tab-month","month"]])
+  $(id).addEventListener("click", () => { view = v; render(); });
+
+const today = new Date().toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"});
+const match = e => sel.size===0 || e.lv.some(c=>sel.has(c));
+const tagHtml = lv => `<span class="tags">${lv.map(c=>`<span class="t ${FAM(c)}">${esc(LABEL(c))}</span>`).join("")}</span>`;
+
+/* group sessions into meets: same name, on back-to-back days */
+function meets(list){
+  const out=[];
+  for (const e of [...list].sort((a,b)=>new Date(a.s)-new Date(b.s))) {
+    const d=localDay(e), last=out[out.length-1], key=e.name.replace(/\s*event finals.*$/i,"");
+    if (last && last.key===key && d<=addDays(last.end,1)) { last.items.push(e); if(lastDay(e)>last.end) last.end=lastDay(e); }
+    else out.push({key,name:key,start:d,end:lastDay(e),items:[e]});
+  }
+  return out;
+}
+
+function renderList(list){
+  const ms = meets(list).filter(m => showPast || m.end >= today);
+  $("count").textContent = ms.length + (ms.length===1?" event":" events");
+  if(!ms.length) return `<p class="empty">Nothing ${showPast?"":"coming up "}for the selected levels.${showPast?"":" Try “Show past events.”"}</p>`;
+  let html="", month="";
+  for (const m of ms) {
+    const mo = fmtD(m.start,{month:"long",year:"numeric"});
+    if (mo!==month) { if(month) html+="</section>"; html+=`<section class="month"><h2>${esc(mo)}</h2>`; month=mo; }
+    const locs=[...new Set(m.items.map(e=>e.loc).filter(Boolean))];
+    const range = m.end!==m.start ? "to "+fmtD(m.end,{month:"short",day:"numeric"}) : fmtD(m.start,{weekday:"short"});
+    const rows = m.items.map(e => {
+      let when;
+      if (e.allDay) {
+        const a=e.s,b=lastDay(e);
+        when = `<span class="tm">${esc(fmtD(a,{weekday:"short",month:"short",day:"numeric"}))}${b!==a?" – "+esc(fmtD(b,{month:"short",day:"numeric"})):""}<small>Session times TBA</small></span>`;
+      } else {
+        const {t,z}=fmtTime(e);
+        when = `<span class="tm">${esc(t)}<small>${esc(fmtD(localDay(e),{weekday:"short",month:"short",day:"numeric"}))} · ${esc(z)}</small></span>`;
+      }
+      return `<li>${when}<div class="gi">${e.name!==m.name?`<strong>${esc(e.name.replace(m.name,"").trim())}</strong> `:""}${tagHtml(e.lv)}${e.d && !/^Level|^Levels|^Xcel/.test(e.d)?`<p class="dn">${esc(e.d)}</p>`:""}</div><a class="add" href="${esc(gLink(e))}">+ Google</a></li>`;
+    }).join("");
+    html += `<article class="meet${m.end<today?" past":""}">
+      <div class="dt"><div class="mo">${esc(fmtD(m.start,{month:"short"}))}</div><div class="dy">${esc(fmtD(m.start,{day:"numeric"}))}</div><div class="rg">${esc(range)}</div></div>
+      <div><h3>${esc(m.name)}</h3>
+      <div class="meta">${locs.map(l=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l)}">${esc(place(l))}</a>`).join(" · ")}</div>
+      <ul class="ss">${rows}</ul></div></article>`;
+  }
+  return html+"</section>";
+}
+
+function renderMonth(list){
+  if(!cursor){ const f=list.map(localDay).filter(d=>d>=today).sort()[0]||today; cursor=f.slice(0,7); }
+  const [y,mo]=cursor.split("-").map(Number);
+  const first=new Date(Date.UTC(y,mo-1,1)), start=addDays(cursor+"-01",-first.getUTCDay());
+  const byDay={};
+  for(const e of list){ let d=localDay(e); const end=lastDay(e); while(d<=end){ (byDay[d]=byDay[d]||[]).push(e); d=addDays(d,1);} }
+  let cells="";
+  for(let i=0;i<42;i++){
+    const d=addDays(start,i); if(i>=35 && d.slice(0,7)!==cursor) break;
+    const evs=(byDay[d]||[]).map(e=>{
+      const f=FAM(e.lv[0]||"L2"), col=f==="x"?"var(--x)":f==="m"?"var(--m)":"var(--w)";
+      const t=e.allDay?"":fmtTime(e).t.replace(":00","")+" ";
+      return `<span class="ev" style="border-color:${col}" title="${esc(e.t)}">${esc(t+e.tag+" "+e.name)}</span>`;}).join("");
+    const dots=(byDay[d]||[]).map(e=>{const f=FAM(e.lv[0]||"L2");return `<i style="background:var(--${f})"></i>`;}).join("");
+    cells+=`<button class="cell${d.slice(0,7)!==cursor?" o":""}${d===today?" td":""}${d===selDay?" sel":""}" data-d="${d}" aria-label="${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}, ${(byDay[d]||[]).length} sessions"><span class="n">${Number(d.slice(8))}</span>${evs}<span class="dots">${dots}</span></button>`;
+  }
+  if(!selDay||selDay.slice(0,7)!==cursor){ selDay=Object.keys(byDay).filter(d=>d.slice(0,7)===cursor&&d>=today).sort()[0]||Object.keys(byDay).filter(d=>d.slice(0,7)===cursor).sort()[0]||null; }
+  dayList=byDay;
+  const n=list.filter(e=>localDay(e).slice(0,7)===cursor||lastDay(e).slice(0,7)===cursor).length;
+  $("count").textContent = n + (n===1?" session this month":" sessions this month");
+  return `<div class="mnav"><button class="btn" id="prev" aria-label="Previous month">‹</button><h2>${esc(fmtD(cursor+"-15",{month:"long",year:"numeric"}))}</h2><button class="btn" id="next" aria-label="Next month">›</button></div>
+  <div class="grid" id="grid">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(h=>`<div class="h">${h}</div>`).join("")}${cells}</div>
+  <div id="day">${dayHtml(selDay)}</div>`;
+}
+
+function dayHtml(d){
+  if(!d) return `<p class="empty">No sessions this month for the selected levels.</p>`;
+  const evs=(dayList[d]||[]);
+  if(!evs.length) return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><p class="note">Nothing scheduled.</p>`;
+  return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><ul class="ss">${evs.map(e=>{
+    const when=e.allDay?`<span class="tm">All day<small>Session times TBA</small></span>`:(()=>{const {t,z}=fmtTime(e);return `<span class="tm">${esc(t)}<small>${esc(z)}</small></span>`;})();
+    return `<li>${when}<div class="gi"><strong>${esc(e.name)}</strong> ${tagHtml(e.lv)}${e.loc?`<p class="dn">${esc(place(e.loc))}</p>`:""}</div><a class="add" href="${esc(gLink(e))}">+ Google</a></li>`;}).join("")}</ul>`;
+}
+function render(){
+  for (const b of document.querySelectorAll(".chip")) b.setAttribute("aria-pressed", sel.has(b.dataset.c));
+  $("tab-list").setAttribute("aria-selected", view==="list"); $("tab-month").setAttribute("aria-selected", view==="month");
+  $("past").closest("label").hidden = view==="month";
+  $("clear").hidden = sel.size===0;
+  const list = EVENTS.filter(match);
+  $("out").innerHTML = view==="list" ? renderList(list) : renderMonth(list);
+  if (view==="month") {
+    const mv=n=>{const [y,m]=cursor.split("-").map(Number);const d=new Date(Date.UTC(y,m-1+n,1));cursor=d.toISOString().slice(0,7);render();};
+    $("prev").addEventListener("click",()=>mv(-1)); $("next").addEventListener("click",()=>mv(1));
+    $("grid").addEventListener("click",ev=>{const c=ev.target.closest(".cell");if(!c)return;selDay=c.dataset.d;
+      if(selDay.slice(0,7)!==cursor){cursor=selDay.slice(0,7);render();return;}
+      for(const x of document.querySelectorAll(".cell.sel"))x.classList.remove("sel");c.classList.add("sel");$("day").innerHTML=dayHtml(selDay);});
+  }
+}
+document.addEventListener("keydown", e => { if(view==="month" && !/INPUT|BUTTON/.test(e.target.tagName||"")){ if(e.key==="ArrowLeft") $("prev")?.click(); if(e.key==="ArrowRight") $("next")?.click(); }});
+
+const showUpd = iso => { $("upd").textContent = "Last updated: " + new Date(iso).toLocaleString("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}); };
+showUpd(SNAPSHOT_UPDATED);
+render();
+
+/* ---- live mode (works when hosted on your own site with an API key) ---- */
+if (API_KEY) {
+  const u = "https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(CAL_ID)+"/events?singleEvents=true&orderBy=startTime&maxResults=2500&timeMin="
+    + encodeURIComponent(new Date(Date.now()-400*864e5).toISOString()) + "&key=" + encodeURIComponent(API_KEY);
+  fetch(u).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    EVENTS = (j.items||[]).filter(i=>i.status!=="cancelled").map(i => parse({
+      t:i.summary||"", loc:i.location||"", d:(i.description||"").trim(),
+      s:i.start.dateTime||i.start.date, e:i.end.dateTime||i.end.date,
+      tz:i.start.timeZone||j.timeZone||"America/Los_Angeles", allDay:!i.start.dateTime }));
+    if (j.updated) showUpd(j.updated);
+    cursor=null; render();
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
