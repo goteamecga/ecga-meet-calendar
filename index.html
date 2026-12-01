@@ -97,6 +97,7 @@ label.tg input{width:18px;height:18px;accent-color:var(--w)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .t{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1.5px solid}
 .t.w{color:var(--w)}.t.x{color:var(--x)}.t.m{color:var(--m)}
+.t.on{color:light-dark(#fff,#0e1230);border-color:transparent}.t.w.on{background:var(--w)}.t.x.on{background:var(--x)}.t.m.on{background:var(--m)}
 .add{font-size:14px;color:var(--mute);white-space:nowrap}
 .dn{font-size:14px;color:var(--mute);margin:4px 0 0}
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
@@ -327,7 +328,7 @@ for (const [id,v] of [["tab-list","list"],["tab-month","month"]])
 
 const today = new Date().toLocaleDateString("en-CA",{timeZone:"America/Los_Angeles"});
 const match = e => sel.size===0 || e.lv.some(c=>sel.has(c));
-const tagHtml = lv => `<span class="tags">${lv.map(c=>`<span class="t ${FAM(c)}">${esc(LABEL(c))}</span>`).join("")}</span>`;
+const tagHtml = lv => `<span class="tags">${lv.map(c=>`<span class="t ${FAM(c)}${sel.has(c)?" on":""}">${esc(LABEL(c))}</span>`).join("")}</span>`;
 
 /* group sessions into meets: same name, on back-to-back days */
 function meets(list){
