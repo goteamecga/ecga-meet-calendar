@@ -215,6 +215,13 @@ const place = l => {
   const st = p[p.length-1].replace(/\s*\d{5}(-\d{4})?$/,""), city = p[p.length-2];
   return p[0] + " | " + city + ", " + st;
 };
+/* venue name links to the map; the city is plain text; a city-only location has no link */
+const placeHtml = l => {
+  const p = l.split(",").map(s=>s.trim()).filter(Boolean);
+  if (p.length<=2) return esc(l);
+  const st = p[p.length-1].replace(/\s*\d{5}(-\d{4})?$/,""), city = p[p.length-2];
+  return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l)}">${esc(p[0])}</a> | ${esc(city+", "+st)}`;
+};
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
 const ics = "https://calendar.google.com/calendar/ical/" + encodeURIComponent(CAL_ID) + "/public/basic.ics";
@@ -376,7 +383,7 @@ function renderList(list){
     html += `<article class="meet${m.end<today?" past":""}">
       <div class="dt"><div class="mo">${esc(fmtD(m.start,{month:"short"}))}</div><div class="dy">${esc(fmtD(m.start,{day:"numeric"}))}</div><div class="rg">${esc(range)}</div></div>
       <div><h3>${esc(m.name)}</h3>
-      <div class="meta">${locs.map(l=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l)}">${esc(place(l))}</a>`).join(" · ")}</div>
+      <div class="meta">${locs.map(placeHtml).join(" · ")}</div>
       ${hostOf(m)}
       <ul class="ss">${rows}</ul></div></article>`;
   }
@@ -428,7 +435,7 @@ function dayHtml(d){
   if(!evs.length) return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><p class="note">Nothing scheduled.</p>`;
   return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><ul class="ss">${evs.map(e=>{
     const when=e.allDay?`<span class="tm">All day<small>Session times TBA</small></span>`:(()=>{const {t,z}=fmtTime(e);return `<span class="tm">${esc(t)}<small>${esc(z)}</small></span>`;})();
-    return `<li>${when}<div class="gi"><strong>${esc(e.name)}</strong> ${tagHtml(e.lv)}${e.loc?`<p class="dn">Location: <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.loc)}">${esc(place(e.loc))}</a></p>`:""}${e.host?`<p class="dn">Host: ${e.site?`<a href="${esc(e.site)}">${esc(e.host)}</a>`:esc(e.host)}</p>`:""}${e.d?`<p class="dn">${esc(e.d)}</p>`:""}</div>${addMenu(e)}</li>`;}).join("")}</ul>`;
+    return `<li>${when}<div class="gi"><strong>${esc(e.name)}</strong> ${tagHtml(e.lv)}${e.loc?`<p class="dn">Location: ${placeHtml(e.loc)}</p>`:""}${e.host?`<p class="dn">Host: ${e.site?`<a href="${esc(e.site)}">${esc(e.host)}</a>`:esc(e.host)}</p>`:""}${e.d?`<p class="dn">${esc(e.d)}</p>`:""}</div>${addMenu(e)}</li>`;}).join("")}</ul>`;
 }
 const tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.appendChild(tip);
 function showTip(s){
