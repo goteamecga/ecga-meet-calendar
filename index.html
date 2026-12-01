@@ -209,7 +209,12 @@ const XN = {XB:"Bronze",XS:"Silver",XG:"Gold",XP:"Platinum",XD:"Diamond",XSA:"Sa
 const FAM = c => W.includes(c) ? "w" : X.includes(c) ? "x" : "m";
 const LABEL = c => FAM(c)==="x" ? XN[c] : FAM(c)==="m" ? "Level "+c.slice(1) : "Level "+c.slice(1);
 const SHORT = c => FAM(c)==="x" ? XN[c] : c.slice(1);
-const place = l => l.split(",").length<=2 ? l : l.split(",")[0];
+const place = l => {
+  const p = l.split(",").map(s=>s.trim()).filter(Boolean);
+  if (p.length<=2) return l;
+  const st = p[p.length-1].replace(/\s*\d{5}(-\d{4})?$/,""), city = p[p.length-2];
+  return p[0] + " | " + city + ", " + st;
+};
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
 const ics = "https://calendar.google.com/calendar/ical/" + encodeURIComponent(CAL_ID) + "/public/basic.ics";
