@@ -217,6 +217,18 @@ $("s-outlook").href = "https://outlook.live.com/calendar/0/addfromweb?url=" + en
 $("s-o365").href = "https://outlook.office.com/calendar/0/addfromweb?url=" + encodeURIComponent(ics) + "&name=" + encodeURIComponent("ECGA Meets");
 $("s-apple").href = ics.replace("https://", "webcal://");
 document.addEventListener("click", e => { for (const d of document.querySelectorAll("details.dd[open]")) if (!d.contains(e.target)) d.open=false; });
+/* Apple .ics: inside the claude.ai viewer, plain downloads are blocked, so save through its downloads capability */
+document.addEventListener("click", async ev => {
+  const a = ev.target.closest && ev.target.closest("a[download]");
+  if (!a || !(window.claude && typeof window.claude.use === "function")) return;
+  ev.preventDefault();
+  const d = a.closest("details"); if (d) d.open = false;
+  try {
+    const dl = await window.claude.use("downloads");
+    if (!dl) return;
+    await dl.save({ filename: a.getAttribute("download"), data: decodeURIComponent(a.href.split(",").slice(1).join(",")) });
+  } catch {}
+});
 document.addEventListener("toggle", e => { const d=e.target; if (d.matches && d.matches("details.dd") && d.open) for (const o of document.querySelectorAll("details.dd[open]")) if (o!==d) o.open=false; }, true);
 document.addEventListener("keydown", e => { if (e.key==="Escape" && $("dd").open) { $("dd").open=false; $("dd").querySelector("summary").focus(); } });
 $("s-copy").addEventListener("click", async () => {
