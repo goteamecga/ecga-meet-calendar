@@ -115,6 +115,11 @@ label.tg input{width:18px;height:18px;accent-color:var(--w)}
 .cell:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
 .cell .dots{display:none}
 #day{margin-top:18px}
+.dd.add .menu{left:auto;right:0;min-width:230px}
+.addb{list-style:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;background:var(--card)}
+.addb::-webkit-details-marker{display:none}
+.addb:hover,.dd.add[open] .addb{border-color:var(--navy)}
+.addb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 #day .dn a{color:inherit}
 .ev{cursor:help}
 #tip{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 34px rgb(40 20 80/.22);padding:14px 16px;font-size:14px;pointer-events:none}
@@ -175,7 +180,7 @@ header{padding-bottom:56px!important}
 </div>
 </details>
 </section>
-<p class="note">Subscribing adds every level's events and updates automatically (Google and Outlook can take several hours to show changes). To add only your level's sessions, use the "+ Google" link next to each one.</p>
+<p class="note">Subscribing adds every level's events and updates automatically (Google and Outlook can take several hours to show changes). To add only your level's sessions, use the "+ Add" button next to each one.</p>
 <p class="note" id="copied" hidden></p>
 
 <div id="out"></div>
@@ -211,7 +216,8 @@ $("s-google").href = "https://calendar.google.com/calendar/u/0?cid=" + btoa(CAL_
 $("s-outlook").href = "https://outlook.live.com/calendar/0/addfromweb?url=" + encodeURIComponent(ics) + "&name=" + encodeURIComponent("ECGA Meets");
 $("s-o365").href = "https://outlook.office.com/calendar/0/addfromweb?url=" + encodeURIComponent(ics) + "&name=" + encodeURIComponent("ECGA Meets");
 $("s-apple").href = ics.replace("https://", "webcal://");
-document.addEventListener("click", e => { const d=$("dd"); if (d.open && !d.contains(e.target)) d.open=false; });
+document.addEventListener("click", e => { for (const d of document.querySelectorAll("details.dd[open]")) if (!d.contains(e.target)) d.open=false; });
+document.addEventListener("toggle", e => { const d=e.target; if (d.matches && d.matches("details.dd") && d.open) for (const o of document.querySelectorAll("details.dd[open]")) if (o!==d) o.open=false; }, true);
 document.addEventListener("keydown", e => { if (e.key==="Escape" && $("dd").open) { $("dd").open=false; $("dd").querySelector("summary").focus(); } });
 $("s-copy").addEventListener("click", async () => {
   const n = $("copied"); n.hidden = false; $("dd").open = false;
@@ -252,12 +258,39 @@ function fmtTime(e){
   const z=new Date(e.s).toLocaleTimeString("en-US",{...o,timeZoneName:"short"}).split(" ").pop();
   return {t,z};
 }
+const notes = e => [e.d, e.host?"Host: "+e.host:"", e.site?"Host website: "+e.site:""].filter(Boolean).join("\n");
+function oLink(e, host){
+  const s = e.allDay ? e.s : new Date(e.s).toISOString(), en = e.allDay ? e.e : new Date(e.e).toISOString();
+  return "https://"+host+"/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject="+encodeURIComponent(e.t)
+    +"&startdt="+encodeURIComponent(s)+"&enddt="+encodeURIComponent(en)+"&allday="+(e.allDay?"true":"false")
+    +"&location="+encodeURIComponent(e.loc||"")+"&body="+encodeURIComponent(notes(e));
+}
+function icsLink(e){
+  const x = s => String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+  const z = d => new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const st = e.allDay ? "DTSTART;VALUE=DATE:"+e.s.replace(/-/g,"") : "DTSTART:"+z(e.s);
+  const en = e.allDay ? "DTEND;VALUE=DATE:"+e.e.replace(/-/g,"") : "DTEND:"+z(e.e);
+  const body = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ECGA//Meet Calendar//EN","BEGIN:VEVENT",
+    "UID:"+z(e.allDay?e.s+"T12:00:00Z":e.s)+"-"+encodeURIComponent(e.t).slice(0,40)+"@ecga-meets",
+    "DTSTAMP:"+z(Date.now()), st, en, "SUMMARY:"+x(e.t), "LOCATION:"+x(e.loc), "DESCRIPTION:"+x(notes(e)),
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  return "data:text/calendar;charset=utf-8,"+encodeURIComponent(body);
+}
+function addMenu(e){
+  const fn = (e.name+" "+(e.tag||"")).replace(/[^\w]+/g,"-").replace(/^-|-$/g,"")+".ics";
+  return `<details class="dd add"><summary class="addb" aria-label="Add this session to your calendar">+ Add</summary><div class="menu" role="menu">
+  <a role="menuitem" href="${esc(gLink(e))}">Google Calendar</a>
+  <a role="menuitem" href="${esc(oLink(e,"outlook.live.com"))}">Outlook.com</a>
+  <a role="menuitem" href="${esc(oLink(e,"outlook.office.com"))}">Outlook (work or school)</a>
+  <a role="menuitem" href="${esc(icsLink(e))}" download="${esc(fn)}">Apple Calendar / iPhone</a>
+  </div></details>`;
+}
 function gLink(e){
   const p = s => s.replace(/[-:]/g,"").replace(/\.\d+/,"");
   const dates = e.allDay ? e.s.replace(/-/g,"")+"/"+e.e.replace(/-/g,"")
     : p(new Date(e.s).toISOString())+"/"+p(new Date(e.e).toISOString());
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.t)
-    +"&dates="+dates+"&location="+encodeURIComponent(e.loc||"")+"&details="+encodeURIComponent(e.d||"");
+    +"&dates="+dates+"&location="+encodeURIComponent(e.loc||"")+"&details="+encodeURIComponent(notes(e));
 }
 
 /* ---- state ---- */
@@ -318,7 +351,7 @@ function renderList(list){
         const {t,z}=fmtTime(e);
         when = `<span class="tm">${esc(t)}<small>${esc(fmtD(localDay(e),{weekday:"short",month:"short",day:"numeric"}))} · ${esc(z)}</small></span>`;
       }
-      return `<li>${when}<div class="gi">${e.name!==m.name?`<strong>${esc(e.name.replace(m.name,"").trim())}</strong> `:""}${tagHtml(e.lv)}${e.d && !/^Level|^Levels|^Xcel/.test(e.d)?`<p class="dn">${esc(e.d)}</p>`:""}</div><a class="add" href="${esc(gLink(e))}">+ Google</a></li>`;
+      return `<li>${when}<div class="gi">${e.name!==m.name?`<strong>${esc(e.name.replace(m.name,"").trim())}</strong> `:""}${tagHtml(e.lv)}${e.d && !/^Level|^Levels|^Xcel/.test(e.d)?`<p class="dn">${esc(e.d)}</p>`:""}</div>${addMenu(e)}</li>`;
     }).join("");
     html += `<article class="meet${m.end<today?" past":""}">
       <div class="dt"><div class="mo">${esc(fmtD(m.start,{month:"short"}))}</div><div class="dy">${esc(fmtD(m.start,{day:"numeric"}))}</div><div class="rg">${esc(range)}</div></div>
@@ -375,7 +408,7 @@ function dayHtml(d){
   if(!evs.length) return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><p class="note">Nothing scheduled.</p>`;
   return `<h3>${esc(fmtD(d,{weekday:"long",month:"long",day:"numeric"}))}</h3><ul class="ss">${evs.map(e=>{
     const when=e.allDay?`<span class="tm">All day<small>Session times TBA</small></span>`:(()=>{const {t,z}=fmtTime(e);return `<span class="tm">${esc(t)}<small>${esc(z)}</small></span>`;})();
-    return `<li>${when}<div class="gi"><strong>${esc(e.name)}</strong> ${tagHtml(e.lv)}${e.loc?`<p class="dn">Location: <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.loc)}">${esc(place(e.loc))}</a></p>`:""}${e.host?`<p class="dn">Host: ${e.site?`<a href="${esc(e.site)}">${esc(e.host)}</a>`:esc(e.host)}</p>`:""}${e.d?`<p class="dn">${esc(e.d)}</p>`:""}</div><a class="add" href="${esc(gLink(e))}">+ Google</a></li>`;}).join("")}</ul>`;
+    return `<li>${when}<div class="gi"><strong>${esc(e.name)}</strong> ${tagHtml(e.lv)}${e.loc?`<p class="dn">Location: <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.loc)}">${esc(place(e.loc))}</a></p>`:""}${e.host?`<p class="dn">Host: ${e.site?`<a href="${esc(e.site)}">${esc(e.host)}</a>`:esc(e.host)}</p>`:""}${e.d?`<p class="dn">${esc(e.d)}</p>`:""}</div>${addMenu(e)}</li>`;}).join("")}</ul>`;
 }
 const tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.appendChild(tip);
 function showTip(s){
