@@ -116,7 +116,8 @@ label.tg input{width:18px;height:18px;accent-color:var(--w)}
 .cell:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
 .cell .dots{display:none}
 #day{margin-top:18px}
-.dd.add .menu{left:auto;right:0;min-width:230px}
+.dd.add .menu{left:auto;right:0;min-width:230px;max-width:260px}
+.mnote{white-space:normal;margin:6px 8px 4px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:1.4;color:var(--mute)}
 .addb{list-style:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;background:var(--card)}
 .addb::-webkit-details-marker{display:none}
 .addb:hover,.dd.add[open] .addb{border-color:var(--navy)}
@@ -296,6 +297,7 @@ function addMenu(e){
   <a role="menuitem" href="${esc(oLink(e,"outlook.live.com"))}">Outlook.com</a>
   <a role="menuitem" href="${esc(oLink(e,"outlook.office.com"))}">Outlook (work or school)</a>
   <a role="menuitem" href="${esc(icsLink(e))}" download="${esc(fn)}">Apple Calendar / iPhone</a>
+  <p class="mnote">These are one time copies. Any date changes will not be updated on your calendar.</p>
   </div></details>`;
 }
 function gLink(e){
